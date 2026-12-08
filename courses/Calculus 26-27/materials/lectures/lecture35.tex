@@ -1,0 +1,1203 @@
+
+\documentclass[aspectratio=169]{beamer}
+\usetheme{Madrid}
+\usecolortheme{default}
+\usefonttheme{professionalfonts}
+\setbeamertemplate{navigation symbols}{}
+\setbeamertemplate{footline}[frame number]
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,mathtools}
+\usepackage{bm}
+\usepackage{tikz}
+\usepackage{pgfplots}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{enumitem}
+\pgfplotsset{compat=1.18}
+\usetikzlibrary{arrows.meta,calc,positioning,decorations.pathreplacing}
+
+\title{Lecture 35: Constrained Extrema and Lagrange Multipliers}
+\author{Calculus and Linear Algebra}
+\institute{Sapienza University of Rome}
+\date{}
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\grad}{\nabla}
+\newcommand{\Lag}{\mathcal{L}}
+
+\begin{document}
+
+\begin{frame}
+  \titlepage
+\end{frame}
+
+\begin{frame}{Where we are}
+In Lecture 34 we learned how to find \textbf{free local extrema} of
+\[
+f:\R^2\to\R
+\]
+using
+\[
+\nabla f=0
+\]
+and the Hessian matrix.
+
+\vspace{0.3cm}
+Today the variables are no longer free: they must satisfy a constraint
+\[
+g(x,y)=c.
+\]
+
+\begin{block}{Goal}
+Find and classify maxima and minima of \(f(x,y)\) \textbf{restricted to the constraint}.
+\end{block}
+\end{frame}
+
+\begin{frame}{Plan of the lecture}
+\begin{enumerate}[label=\arabic*.]
+  \item Free versus constrained extrema.
+  \item Geometry: level curves and tangency.
+  \item Lagrange multiplier theorem.
+  \item Lagrangian function and first-order conditions.
+  \item Bordered Hessian.
+  \item Classification of constrained critical points.
+  \item Several complete examples.
+  \item Global extrema and compact constraints.
+\end{enumerate}
+\end{frame}
+
+% ------------------------------------------------------------
+\section{Constrained extrema}
+% ------------------------------------------------------------
+
+\begin{frame}{The feasible set}
+Suppose we want to optimize \(f(x,y)\) subject to
+\[
+g(x,y)=c.
+\]
+
+The set
+\[
+S=\{(x,y)\in\R^2:\ g(x,y)=c\}
+\]
+is called the \textbf{constraint set} or \textbf{feasible set}.
+
+\vspace{0.2cm}
+We are no longer allowed to move in every direction: we can only move along \(S\).
+\end{frame}
+
+\begin{frame}{Definition: constrained local maximum and minimum}
+Let \(P=(x_0,y_0)\in S\).
+
+\begin{block}{Constrained local maximum}
+\(P\) is a constrained local maximum if
+\[
+f(x,y)\le f(x_0,y_0)
+\]
+for all feasible \((x,y)\in S\) sufficiently close to \(P\).
+\end{block}
+
+\begin{block}{Constrained local minimum}
+\(P\) is a constrained local minimum if
+\[
+f(x,y)\ge f(x_0,y_0)
+\]
+for all feasible \((x,y)\in S\) sufficiently close to \(P\).
+\end{block}
+\end{frame}
+
+\begin{frame}{Free and constrained extrema are different}
+Consider
+\[
+f(x,y)=x+y
+\]
+subject to
+\[
+x^2+y^2=2.
+\]
+
+The function \(f\) has no free critical point because
+\[
+\nabla f=(1,1)\neq(0,0).
+\]
+
+Nevertheless, on the circle \(x^2+y^2=2\), \(f\) has both a maximum and a minimum.
+
+\begin{block}{Key idea}
+A constrained extremum does \textbf{not} require \(\nabla f=0\).
+\end{block}
+\end{frame}
+
+\begin{frame}{Geometry: level curves meet the constraint}
+For
+\[
+f(x,y)=x+y,
+\]
+the level curves are parallel lines
+\[
+x+y=k.
+\]
+
+The constraint is the circle
+\[
+x^2+y^2=2.
+\]
+
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+ width=0.53\textwidth,height=0.30\textwidth,
+ axis equal image,
+ xlabel={$x$},ylabel={$y$},
+ xmin=-2.1,xmax=2.1,ymin=-2.1,ymax=2.1,
+ grid=both,minor tick num=1
+]
+\addplot[very thick,domain=0:360,samples=200] ({sqrt(2)*cos(x)},{sqrt(2)*sin(x)});
+\addplot[domain=-2.1:2.1,samples=2,dashed] {2-x};
+\addplot[domain=-2.1:2.1,samples=2,dashed] {1-x};
+\addplot[domain=-2.1:2.1,samples=2,dashed] {-1-x};
+\addplot[domain=-2.1:2.1,samples=2,dashed] {-2-x};
+\addplot[only marks,mark=*,mark size=2.5pt] coordinates {(1,1) (-1,-1)};
+\node at (axis cs:1.25,1.25) {max};
+\node at (axis cs:-1.25,-1.25) {min};
+\end{axis}
+\end{tikzpicture}
+\end{frame}
+
+\begin{frame}{Tangency at a constrained extremum}
+At a regular constrained extremum:
+\begin{itemize}
+  \item the constraint curve \(g(x,y)=c\) has a tangent line;
+  \item the level curve \(f(x,y)=k\) touching the constraint has the same tangent line.
+\end{itemize}
+
+Therefore their normal vectors are parallel.
+
+But the normal vectors are exactly
+\[
+\nabla f(x,y)
+\qquad\text{and}\qquad
+\nabla g(x,y).
+\]
+
+Hence
+\[
+\boxed{\nabla f=\lambda\nabla g.}
+\]
+\end{frame}
+
+\begin{frame}{The regularity condition}
+The geometric argument requires
+\[
+\nabla g(x_0,y_0)\neq (0,0).
+\]
+
+\begin{block}{Regular point of the constraint}
+A feasible point \(P\) is regular if
+\[
+\nabla g(P)\neq 0.
+\]
+\end{block}
+
+At such a point, the constraint \(g(x,y)=c\) locally behaves like a smooth curve.
+
+\vspace{0.2cm}
+If \(\nabla g=0\), the standard Lagrange theorem cannot be applied directly.
+\end{frame}
+
+% ------------------------------------------------------------
+\section{Lagrange multiplier theorem}
+% ------------------------------------------------------------
+
+\begin{frame}{Lagrange multiplier theorem}
+Let \(f,g\) be continuously differentiable near a feasible point
+\[
+P=(x_0,y_0),\qquad g(P)=c.
+\]
+
+Assume
+\[
+\nabla g(P)\neq0.
+\]
+
+\begin{block}{Lagrange multiplier theorem}
+If \(P\) is a constrained local maximum or minimum of \(f\) on \(g(x,y)=c\), then there exists \(\lambda\in\R\) such that
+\[
+\boxed{\nabla f(P)=\lambda\nabla g(P).}
+\]
+\end{block}
+\end{frame}
+
+\begin{frame}{The Lagrange system}
+For one constraint \(g(x,y)=c\), solve
+\[
+\begin{cases}
+f_x(x,y)=\lambda g_x(x,y),\\[1mm]
+f_y(x,y)=\lambda g_y(x,y),\\[1mm]
+g(x,y)=c.
+\end{cases}
+\]
+
+Unknowns:
+\[
+x,\qquad y,\qquad \lambda.
+\]
+
+The solutions are \textbf{constrained critical points}: candidates for constrained extrema.
+\end{frame}
+
+\begin{frame}{The Lagrangian function}
+Define
+\[
+\boxed{
+\Lag(x,y,\lambda)
+=
+f(x,y)-\lambda\bigl(g(x,y)-c\bigr).
+}
+\]
+
+Then
+\[
+\Lag_x=f_x-\lambda g_x,\qquad
+\Lag_y=f_y-\lambda g_y,
+\]
+and
+\[
+\Lag_\lambda=-(g-c).
+\]
+
+Thus the Lagrange system becomes
+\[
+\boxed{
+\Lag_x=\Lag_y=\Lag_\lambda=0.
+}
+\]
+\end{frame}
+
+\begin{frame}{A practical algorithm}
+To optimize \(f(x,y)\) subject to \(g(x,y)=c\):
+
+\begin{enumerate}[label=\arabic*.]
+  \item Write the constraint as \(g(x,y)=c\).
+  \item Compute \(\nabla f\) and \(\nabla g\).
+  \item Solve
+  \[
+  \nabla f=\lambda\nabla g,\qquad g=c.
+  \]
+  \item Obtain all feasible critical points.
+  \item Evaluate \(f\) at the candidates.
+  \item Classify them:
+  \begin{itemize}
+    \item directly, if geometry/global comparison is enough;
+    \item or with the \textbf{bordered Hessian}.
+  \end{itemize}
+\end{enumerate}
+\end{frame}
+
+% ------------------------------------------------------------
+\section{Example 1}
+% ------------------------------------------------------------
+
+\begin{frame}{Example 1: optimize a linear function on a circle}
+Find the constrained extrema of
+\[
+f(x,y)=x+y
+\]
+subject to
+\[
+x^2+y^2=2.
+\]
+
+Set
+\[
+g(x,y)=x^2+y^2,\qquad c=2.
+\]
+
+Then
+\[
+\nabla f=(1,1),
+\qquad
+\nabla g=(2x,2y).
+\]
+\end{frame}
+
+\begin{frame}{Example 1: solve the Lagrange system}
+The equations are
+\[
+\begin{cases}
+1=2\lambda x,\\
+1=2\lambda y,\\
+x^2+y^2=2.
+\end{cases}
+\]
+
+The first two equations give
+\[
+x=y.
+\]
+
+Hence
+\[
+2x^2=2
+\quad\Longrightarrow\quad
+x=\pm1.
+\]
+
+Candidates:
+\[
+P_1=(1,1),
+\qquad
+P_2=(-1,-1).
+\]
+\end{frame}
+
+\begin{frame}{Example 1: compare the values}
+\[
+f(1,1)=2,
+\qquad
+f(-1,-1)=-2.
+\]
+
+Since the circle is compact and \(f\) is continuous,
+\[
+\boxed{(1,1)\text{ is the global maximum}}
+\]
+and
+\[
+\boxed{(-1,-1)\text{ is the global minimum}.}
+\]
+
+\vspace{0.2cm}
+We will now recover the same classification using the bordered Hessian.
+\end{frame}
+
+% ------------------------------------------------------------
+\section{Bordered Hessian}
+% ------------------------------------------------------------
+
+\begin{frame}{Why the ordinary Hessian is not enough}
+For free extrema we study the curvature of \(f\) in \emph{all} directions.
+
+For constrained extrema, only directions tangent to
+\[
+g(x,y)=c
+\]
+are feasible.
+
+Therefore we must study the second-order behavior of the \textbf{Lagrangian} along the constraint.
+
+This leads to the \textbf{bordered Hessian}.
+\end{frame}
+
+\begin{frame}{Hessian of the Lagrangian}
+For
+\[
+\Lag(x,y,\lambda)=f(x,y)-\lambda(g(x,y)-c),
+\]
+consider second derivatives with respect to \(x,y\):
+\[
+H_{\Lag}
+=
+\begin{pmatrix}
+\Lag_{xx} & \Lag_{xy}\\
+\Lag_{yx} & \Lag_{yy}
+\end{pmatrix}.
+\]
+
+At a Lagrange critical point, \(\lambda\) is replaced by the corresponding multiplier value.
+\end{frame}
+
+\begin{frame}{Definition: bordered Hessian}
+For one equality constraint in two variables, the bordered Hessian is
+\[
+\boxed{
+H_B=
+\begin{pmatrix}
+0 & g_x & g_y\\
+g_x & \Lag_{xx} & \Lag_{xy}\\
+g_y & \Lag_{yx} & \Lag_{yy}
+\end{pmatrix}.
+}
+\]
+
+All entries are evaluated at the constrained critical point.
+
+\vspace{0.2cm}
+The first row and first column contain derivatives of the constraint: this is the ``border''.
+\end{frame}
+
+\begin{frame}{Why the sign of the bordered determinant works}
+A tangent direction to the constraint is
+\[
+t=
+\begin{pmatrix}
+g_y\\
+-g_x
+\end{pmatrix},
+\]
+because
+\[
+\nabla g\cdot t=0.
+\]
+
+A direct calculation gives
+\[
+\boxed{
+\det(H_B)
+=
+-\,t^\top H_{\Lag}\,t.
+}
+\]
+
+Thus the bordered determinant has the \textbf{opposite sign} of the curvature of the Lagrangian along the feasible direction.
+\end{frame}
+
+\begin{frame}{Bordered Hessian test in our case}
+For \textbf{one regular equality constraint in two variables}:
+
+\[
+\boxed{
+\det(H_B)<0
+\quad\Longrightarrow\quad
+\text{constrained local minimum}
+}
+\]
+
+\[
+\boxed{
+\det(H_B)>0
+\quad\Longrightarrow\quad
+\text{constrained local maximum}
+}
+\]
+
+\[
+\boxed{
+\det(H_B)=0
+\quad\Longrightarrow\quad
+\text{test inconclusive}.
+}
+\]
+
+These are second-order sufficient conditions at a Lagrange critical point.
+\end{frame}
+
+\begin{frame}{Important warning about signs}
+The previous sign rule is for the precise setting used in this course:
+
+\begin{itemize}
+  \item two variables \(x,y\);
+  \item one equality constraint;
+  \item regular constrained critical point;
+  \item bordered matrix
+  \[
+  \begin{pmatrix}
+  0 & g_x & g_y\\
+  g_x & \Lag_{xx} & \Lag_{xy}\\
+  g_y & \Lag_{yx} & \Lag_{yy}
+  \end{pmatrix}.
+  \]
+\end{itemize}
+
+For several variables or several constraints, the general bordered-Hessian rules involve additional bordered minors.
+\end{frame}
+
+% ------------------------------------------------------------
+\section{Example 1 with BH}
+% ------------------------------------------------------------
+
+\begin{frame}{Example 1 revisited: the Lagrangian}
+For
+\[
+f=x+y,\qquad g=x^2+y^2,\qquad c=2,
+\]
+use
+\[
+\Lag=x+y-\lambda(x^2+y^2-2).
+\]
+
+Then
+\[
+H_{\Lag}
+=
+\begin{pmatrix}
+-2\lambda & 0\\
+0 & -2\lambda
+\end{pmatrix}.
+\]
+
+At \(P_1=(1,1)\),
+\[
+\lambda=\frac12.
+\]
+At \(P_2=(-1,-1)\),
+\[
+\lambda=-\frac12.
+\]
+\end{frame}
+
+\begin{frame}{Example 1: bordered Hessian at the maximum}
+At \(P_1=(1,1)\):
+\[
+g_x=2,\qquad g_y=2,\qquad \lambda=\frac12.
+\]
+
+Hence
+\[
+H_B=
+\begin{pmatrix}
+0&2&2\\
+2&-1&0\\
+2&0&-1
+\end{pmatrix}.
+\]
+
+Its determinant is
+\[
+\det(H_B)=8>0.
+\]
+
+Therefore
+\[
+\boxed{(1,1)\text{ is a constrained local maximum}.}
+\]
+\end{frame}
+
+\begin{frame}{Example 1: bordered Hessian at the minimum}
+At \(P_2=(-1,-1)\):
+\[
+g_x=-2,\qquad g_y=-2,\qquad \lambda=-\frac12.
+\]
+
+Thus
+\[
+H_B=
+\begin{pmatrix}
+0&-2&-2\\
+-2&1&0\\
+-2&0&1
+\end{pmatrix}.
+\]
+
+\[
+\det(H_B)=-8<0.
+\]
+
+Therefore
+\[
+\boxed{(-1,-1)\text{ is a constrained local minimum}.}
+\]
+\end{frame}
+
+% ------------------------------------------------------------
+\section{Example 2}
+% ------------------------------------------------------------
+
+\begin{frame}{Example 2: minimum distance from the origin}
+Minimize
+\[
+f(x,y)=x^2+y^2
+\]
+subject to
+\[
+x+y=1.
+\]
+
+Here
+\[
+\nabla f=(2x,2y),
+\qquad
+\nabla g=(1,1).
+\]
+
+The Lagrange equations are
+\[
+2x=\lambda,\qquad
+2y=\lambda,\qquad
+x+y=1.
+\]
+\end{frame}
+
+\begin{frame}{Example 2: solve and classify}
+From
+\[
+2x=2y
+\]
+we obtain
+\[
+x=y=\frac12.
+\]
+
+So
+\[
+P=\left(\frac12,\frac12\right).
+\]
+
+The Lagrangian is
+\[
+\Lag=x^2+y^2-\lambda(x+y-1),
+\]
+hence
+\[
+H_{\Lag}=
+\begin{pmatrix}
+2&0\\
+0&2
+\end{pmatrix}.
+\]
+\end{frame}
+
+\begin{frame}{Example 2: bordered Hessian}
+Since
+\[
+g_x=g_y=1,
+\]
+\[
+H_B=
+\begin{pmatrix}
+0&1&1\\
+1&2&0\\
+1&0&2
+\end{pmatrix}.
+\]
+
+Therefore
+\[
+\det(H_B)=-4<0.
+\]
+
+Thus
+\[
+\boxed{
+\left(\frac12,\frac12\right)
+\text{ is a constrained local minimum}.
+}
+\]
+
+In fact it is the global minimum on the line.
+\end{frame}
+
+\begin{frame}{Example 2: why there is no maximum}
+The constraint
+\[
+x+y=1
+\]
+is an unbounded line.
+
+Along it,
+\[
+y=1-x,
+\]
+so
+\[
+f(x,1-x)
+=
+x^2+(1-x)^2
+\longrightarrow+\infty
+\]
+as \(|x|\to\infty\).
+
+Therefore there is no constrained global maximum.
+
+\begin{block}{Lesson}
+Lagrange multipliers produce candidates. Existence of global extrema still depends on the feasible set.
+\end{block}
+\end{frame}
+
+% ------------------------------------------------------------
+\section{Example 3}
+% ------------------------------------------------------------
+
+\begin{frame}{Example 3: four constrained critical points}
+Optimize
+\[
+f(x,y)=xy
+\]
+subject to
+\[
+x^2+y^2=2.
+\]
+
+The Lagrange system is
+\[
+\begin{cases}
+y=2\lambda x,\\
+x=2\lambda y,\\
+x^2+y^2=2.
+\end{cases}
+\]
+\end{frame}
+
+\begin{frame}{Example 3: solve the system}
+Combining the first two equations gives
+\[
+x^2=y^2,
+\]
+so
+\[
+y=x
+\qquad\text{or}\qquad
+y=-x.
+\]
+
+With the constraint:
+\[
+(\pm1,\pm1).
+\]
+
+More precisely, the four candidates are
+\[
+(1,1),\quad (-1,-1),\quad (1,-1),\quad (-1,1).
+\]
+\end{frame}
+
+\begin{frame}{Example 3: compare values}
+\[
+f(1,1)=f(-1,-1)=1,
+\]
+while
+\[
+f(1,-1)=f(-1,1)=-1.
+\]
+
+Since the circle is compact:
+\[
+\boxed{(1,1),(-1,-1)\text{ are global maxima}}
+\]
+and
+\[
+\boxed{(1,-1),(-1,1)\text{ are global minima}.}
+\]
+\end{frame}
+
+\begin{frame}{Example 3: visual interpretation}
+The level curves of
+\[
+f(x,y)=xy
+\]
+are hyperbolas
+\[
+xy=k.
+\]
+
+At the constrained extrema, one of these hyperbolas is tangent to the circle.
+
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+ width=0.54\textwidth,height=0.33\textwidth,
+ axis equal image,
+ xlabel={$x$},ylabel={$y$},
+ xmin=-1.8,xmax=1.8,ymin=-1.8,ymax=1.8,
+ samples=150
+]
+\addplot[very thick,domain=0:360,samples=250] ({sqrt(2)*cos(x)},{sqrt(2)*sin(x)});
+\addplot[domain=0.25:1.7] {1/x};
+\addplot[domain=-1.7:-0.25] {1/x};
+\addplot[domain=0.25:1.7,dashed] {-1/x};
+\addplot[domain=-1.7:-0.25,dashed] {-1/x};
+\addplot[only marks,mark=*,mark size=2.3pt] coordinates {(1,1) (-1,-1) (1,-1) (-1,1)};
+\end{axis}
+\end{tikzpicture}
+\end{frame}
+
+% ------------------------------------------------------------
+\section{Example 4}
+% ------------------------------------------------------------
+
+\begin{frame}{Example 4: ellipse constraint}
+Find the extrema of
+\[
+f(x,y)=x^2+y^2
+\]
+subject to
+\[
+x^2+4y^2=4.
+\]
+
+The Lagrange equations are
+\[
+\begin{cases}
+2x=2\lambda x,\\
+2y=8\lambda y,\\
+x^2+4y^2=4.
+\end{cases}
+\]
+\end{frame}
+
+\begin{frame}{Example 4: solve by cases}
+From the first two equations:
+\[
+x(1-\lambda)=0,
+\qquad
+y(1-4\lambda)=0.
+\]
+
+We obtain:
+\[
+(\pm2,0),
+\qquad
+(0,\pm1).
+\]
+
+Values:
+\[
+f(\pm2,0)=4,
+\qquad
+f(0,\pm1)=1.
+\]
+
+Hence
+\[
+\boxed{(\pm2,0)\text{ are maxima}},
+\qquad
+\boxed{(0,\pm1)\text{ are minima}.}
+\]
+\end{frame}
+
+\begin{frame}{Example 4: contour-map picture}
+The level curves of \(f=x^2+y^2\) are circles.
+The constraint is the ellipse
+\[
+x^2+4y^2=4.
+\]
+
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+ width=0.62\textwidth,height=0.43\textwidth,
+ axis equal image,
+ xlabel={$x$},ylabel={$y$},
+ xmin=-2.6,xmax=2.6,ymin=-1.6,ymax=1.6
+]
+\addplot[very thick,domain=0:360,samples=250] ({2*cos(x)},{sin(x)});
+\addplot[dashed,domain=0:360,samples=200] ({cos(x)},{sin(x)});
+\addplot[dashed,domain=0:360,samples=200] ({2*cos(x)},{2*sin(x)});
+\addplot[only marks,mark=*,mark size=2.3pt] coordinates {(2,0) (-2,0) (0,1) (0,-1)};
+\node at (axis cs:2.15,0.2) {max};
+\node at (axis cs:0.25,1.15) {min};
+\end{axis}
+\end{tikzpicture}
+\end{frame}
+
+% ------------------------------------------------------------
+\section{Global extrema and compactness}
+% ------------------------------------------------------------
+
+\begin{frame}{Existence of global constrained extrema}
+Suppose \(S\subseteq\R^2\) is \textbf{closed and bounded} and
+\[
+f:S\to\R
+\]
+is continuous.
+
+Then the multivariable version of Weierstrass' theorem guarantees that \(f\) attains both an absolute maximum and an absolute minimum on \(S\).
+
+\vspace{0.2cm}
+Therefore constraints such as
+\[
+x^2+y^2=R^2
+\]
+or
+\[
+x^2+4y^2=4
+\]
+are especially convenient: they are compact.
+\end{frame}
+
+\begin{frame}{Local versus global classification}
+There are two different questions:
+
+\begin{block}{Local}
+What happens to \(f\) among feasible points near the candidate?
+
+\[
+\text{Use the bordered Hessian.}
+\]
+\end{block}
+
+\begin{block}{Global}
+Which candidate has the largest/smallest value on the entire feasible set?
+
+\[
+\text{Compare values and use compactness when available.}
+\]
+\end{block}
+\end{frame}
+
+% ------------------------------------------------------------
+\section{Degenerate and special cases}
+% ------------------------------------------------------------
+
+\begin{frame}{When the bordered Hessian is inconclusive}
+If
+\[
+\det(H_B)=0,
+\]
+the second-order test gives no conclusion.
+
+Example:
+\[
+f(x,y)=x^2+y^2
+\]
+subject to
+\[
+x^2+y^2=1.
+\]
+
+On the constraint,
+\[
+f\equiv1.
+\]
+
+Every feasible point is simultaneously a constrained maximum and minimum, and the restricted curvature is zero.
+\end{frame}
+
+\begin{frame}{A singular constraint point}
+Consider a constraint \(g(x,y)=0\) at a point where
+\[
+\nabla g=0.
+\]
+
+The standard Lagrange multiplier theorem does not guarantee that
+\[
+\nabla f=\lambda\nabla g
+\]
+captures the constrained extremum.
+
+\begin{block}{Exam habit}
+Before applying the theorem, check that the constraint is regular at the candidate.
+\end{block}
+\end{frame}
+
+\begin{frame}{Equality constraints versus inequalities}
+Today we study equality constraints
+\[
+g(x,y)=c.
+\]
+
+Constraints such as
+\[
+g(x,y)\le c
+\]
+or
+\[
+x\ge0,\qquad y\ge0
+\]
+may introduce boundaries and corners.
+
+The ordinary Lagrange multiplier method does not by itself handle all inequality constraints.
+
+\vspace{0.2cm}
+For this course, the core method is the equality-constrained problem.
+\end{frame}
+
+% ------------------------------------------------------------
+\section{Economic interpretation}
+% ------------------------------------------------------------
+
+\begin{frame}{Economic interpretation: utility under a budget}
+Suppose
+\[
+U(x,y)=xy
+\]
+and the budget constraint is
+\[
+x+y=10,\qquad x,y>0.
+\]
+
+The Lagrange equations are
+\[
+y=\lambda,\qquad x=\lambda,\qquad x+y=10.
+\]
+
+Thus
+\[
+x=y=5.
+\]
+
+The consumer reaches the highest interior utility when the budget line is tangent to an indifference curve.
+\end{frame}
+
+\begin{frame}{The meaning of the multiplier}
+In many economic applications, the multiplier \(\lambda\) has a useful interpretation.
+
+Very roughly, it measures the marginal change in the optimal value when the constraint level \(c\) is relaxed.
+
+\vspace{0.3cm}
+For today's mathematical objective, however, its primary role is:
+\[
+\boxed{\nabla f=\lambda\nabla g.}
+\]
+\end{frame}
+
+% ------------------------------------------------------------
+\section{Method summary}
+% ------------------------------------------------------------
+
+\begin{frame}{Complete workflow for constrained extrema}
+\begin{enumerate}[label=\arabic*.]
+  \item Identify
+  \[
+  f(x,y),\qquad g(x,y)=c.
+  \]
+  \item Check the regularity of the constraint.
+  \item Form
+  \[
+  \Lag=f-\lambda(g-c).
+  \]
+  \item Solve
+  \[
+  \Lag_x=\Lag_y=\Lag_\lambda=0.
+  \]
+  \item List all feasible critical points and multipliers.
+  \item Build \(H_{\Lag}\) and \(H_B\).
+  \item Use
+  \[
+  \det(H_B)<0 \Rightarrow \min,\qquad
+  \det(H_B)>0 \Rightarrow \max.
+  \]
+  \item For global extrema, compare values and use the geometry of the feasible set.
+\end{enumerate}
+\end{frame}
+
+\begin{frame}{Free versus constrained extrema: final comparison}
+\begin{center}
+\begin{tabular}{>{\raggedright\arraybackslash}p{0.26\textwidth}
+                >{\centering\arraybackslash}p{0.30\textwidth}
+                >{\centering\arraybackslash}p{0.30\textwidth}}
+\toprule
+ & Free extrema & Constrained extrema\\
+\midrule
+First-order condition &
+\(\nabla f=0\) &
+\(\nabla f=\lambda\nabla g\)\\[1mm]
+Second-order object &
+\(H_f\) &
+bordered Hessian\\[1mm]
+Allowed directions &
+all directions &
+tangent directions\\[1mm]
+Geometry &
+surface alone &
+surface + feasible set\\
+\bottomrule
+\end{tabular}
+\end{center}
+\end{frame}
+
+\begin{frame}{Concept check}
+For each statement decide whether it is true.
+
+\begin{enumerate}[label=\arabic*.]
+  \item A constrained maximum must satisfy \(\nabla f=0\).
+  \item At a regular constrained extremum, \(\nabla f\) and \(\nabla g\) are parallel.
+  \item The bordered Hessian uses second derivatives of the Lagrangian.
+  \item If \(\det(H_B)=0\), the point cannot be an extremum.
+  \item A continuous function on a compact constraint set has global extrema.
+\end{enumerate}
+
+\vspace{0.2cm}
+Answers: \(1\) false, \(2\) true, \(3\) true, \(4\) false, \(5\) true.
+\end{frame}
+
+\begin{frame}{Guided practice}
+Find the constrained critical points of
+\[
+f(x,y)=3x+4y
+\]
+subject to
+\[
+x^2+y^2=25.
+\]
+
+Then:
+\begin{enumerate}[label=\arabic*.]
+  \item evaluate \(f\) at all candidates;
+  \item identify the global maximum and minimum;
+  \item classify them with the bordered Hessian.
+\end{enumerate}
+
+\textbf{Geometric hint:} the level curves are parallel lines.
+\end{frame}
+
+\begin{frame}{Guided practice: solution}
+The Lagrange equations are
+\[
+3=2\lambda x,\qquad
+4=2\lambda y,\qquad
+x^2+y^2=25.
+\]
+
+The gradient direction is proportional to \((3,4)\), hence
+\[
+(x,y)=(3,4)\quad\text{or}\quad(-3,-4).
+\]
+
+Therefore
+\[
+f(3,4)=25,\qquad
+f(-3,-4)=-25.
+\]
+
+So:
+\[
+\boxed{(3,4)\text{ is the global maximum}},
+\qquad
+\boxed{(-3,-4)\text{ is the global minimum}.}
+\]
+\end{frame}
+
+\begin{frame}{What students should know after Lecture 35}
+You should be able to:
+
+\begin{itemize}
+  \item define constrained local and global extrema;
+  \item explain geometrically why gradients are parallel;
+  \item state the Lagrange multiplier theorem;
+  \item construct and solve the Lagrange system;
+  \item define the Lagrangian;
+  \item construct the bordered Hessian;
+  \item classify regular constrained critical points in two variables with one equality constraint;
+  \item distinguish local and global conclusions;
+  \item recognize when the test is inconclusive.
+\end{itemize}
+\end{frame}
+
+\begin{frame}{Theory questions you should be ready to answer}
+Possible theory questions include:
+
+\begin{enumerate}[label=\arabic*.]
+  \item Define a constrained local maximum/minimum.
+  \item State the Lagrange multiplier theorem.
+  \item Explain the geometric meaning of \(\nabla f=\lambda\nabla g\).
+  \item Define the Lagrangian function.
+  \item Define the bordered Hessian for one constraint in two variables.
+  \item State the bordered-Hessian classification rule used in this course.
+  \item Explain the role of the regularity condition \(\nabla g\neq0\).
+  \item Explain the difference between local and global constrained extrema.
+\end{enumerate}
+\end{frame}
+
+\begin{frame}{Looking ahead}
+With Lecture 35, the planned multivariable-calculus block is essentially complete:
+
+\[
+\text{level curves}
+\to
+\text{partial derivatives}
+\to
+\text{Hessian}
+\to
+\text{free extrema}
+\to
+\text{constrained extrema}.
+\]
+
+Lecture 36 can therefore be used as a final theoretical synthesis and review before the mock examination.
+\end{frame}
+
+\end{document}
